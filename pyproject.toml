@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqlmini"
+version = "0.1.0"
+description = "A small in-memory SQL query engine written from scratch, checked against SQLite by differential fuzzing."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Saket Kukatkar" }]
+keywords = ["sql", "database", "query-engine", "query-optimizer", "b-tree", "fuzzing", "differential-testing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database :: Database Engines/Servers",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "pip-audit>=2.7", "bandit>=1.7"]
+
+[project.scripts]
+sqlmini = "sqlmini.cli:main"
+
+[tool.setuptools]
+packages = ["sqlmini"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# tests: asserts, SQL built from fixed test tables, seeded random data, long SQL lines
+"tests/*" = ["S101", "S608", "S311", "E501"]
+"scripts/*" = ["S608"]  # benchmark SQL built from fixed table names
+# The fuzzer's whole job is to build random SQL text. It only ever runs against
+# throwaway in-memory databases that it created itself.
+"sqlmini/fuzzgen.py" = ["S608"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
