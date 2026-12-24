@@ -1,0 +1,69 @@
+{"date": "2026-12-24", "platform": "macOS-26.6-arm64-arm-64bit", "processor": "arm", "python": "3.12.16", "sqlite": "3.55.0", "sqlmini": "0.1.0"}
+{"airports": {"rows": 7698, "bytes": 1127225, "load_seconds": 0.089}, "airlines": {"rows": 6162, "bytes": 396896, "load_seconds": 0.031}, "routes": {"rows": 67663, "bytes": 2377148, "load_seconds": 0.599}}
+{"index_build_seconds": {"ix_routes_airline": 0.057, "ix_airports_altitude": 0.014, "ix_airports_country": 0.008, "ix_airlines_name": 0.045}}
+
+Q1 point lookup
+  SELECT src, dst FROM routes WHERE airline_id = 24
+  all rules              1.21 ms  (7 runs)  same rows as SQLite
+  no index              31.50 ms  (7 runs)  same rows as SQLite
+  no pushdown    same plan as 'all rules'
+  no hash join   same plan as 'all rules'
+  no pruning             1.06 ms  (7 runs)  same rows as SQLite
+  optimizer off         38.35 ms  (7 runs)  same rows as SQLite
+  SQLite: same indexes 1.33 ms, no indexes 3.68 ms, tuned 1.23 ms
+  SQLite at its best is 1.0x faster than sqlmini with all rules
+
+Q2 range
+  SELECT name, altitude FROM airports WHERE altitude BETWEEN 5000 AND 5200
+  all rules              0.15 ms  (7 runs)  same rows as SQLite
+  no index               4.94 ms  (7 runs)  same rows as SQLite
+  no pushdown    same plan as 'all rules'
+  no hash join   same plan as 'all rules'
+  no pruning             0.13 ms  (7 runs)  same rows as SQLite
+  optimizer off          5.75 ms  (7 runs)  same rows as SQLite
+  SQLite: same indexes 0.02 ms, no indexes 0.55 ms, tuned 0.02 ms
+  SQLite at its best is 7.0x faster than sqlmini with all rules
+
+Q3 join + filter
+  SELECT a.name, r.dst FROM routes r JOIN airports a ON r.src_id = a.id WHERE a.country = 'India' AND r.stops = 0
+  all rules             72.06 ms  (7 runs)  same rows as SQLite
+  no index              78.69 ms  (7 runs)  same rows as SQLite
+  no pushdown          117.12 ms  (7 runs)  same rows as SQLite
+  no hash join        4798.46 ms  (1 run)  same rows as SQLite
+  no pruning            72.89 ms  (7 runs)  same rows as SQLite
+  optimizer off     334148.35 ms  (1 run)  same rows as SQLite
+  SQLite: same indexes 796.48 ms, no indexes 55.08 ms, tuned 1.01 ms
+  SQLite at its best is 71.6x faster than sqlmini with all rules
+
+Q4 three-table join + group
+  SELECT d.country, COUNT(*) AS n FROM routes r JOIN airlines al ON r.airline_id = al.id JOIN airports d ON r.dst_id = d.id WHERE al.name = 'Lufthansa' GROUP BY d.country ORDER BY n DESC, d.country LIMIT 10
+  all rules             47.12 ms  (7 runs)  same rows as SQLite
+  no index              49.96 ms  (7 runs)  same rows as SQLite
+  no pushdown          159.48 ms  (7 runs)  same rows as SQLite
+  no hash join        4251.74 ms  (1 run)  same rows as SQLite
+  no pruning            38.09 ms  (7 runs)  same rows as SQLite
+  optimizer off     571252.45 ms  (1 run)  same rows as SQLite
+  SQLite: same indexes 2.88 ms, no indexes 47.58 ms, tuned 0.66 ms
+  SQLite at its best is 71.4x faster than sqlmini with all rules
+
+Q5 group whole table
+  SELECT country, COUNT(*) AS n, AVG(altitude) AS avg_alt FROM airports GROUP BY country ORDER BY n DESC, country LIMIT 10
+  all rules              8.09 ms  (7 runs)  same rows as SQLite
+  no index       same plan as 'all rules'
+  no pushdown    same plan as 'all rules'
+  no hash join   same plan as 'all rules'
+  no pruning             7.95 ms  (7 runs)  same rows as SQLite
+  optimizer off  same plan as 'no pruning'
+  SQLite: same indexes 1.93 ms, no indexes 3.01 ms, tuned 1.83 ms
+  SQLite at its best is 4.4x faster than sqlmini with all rules
+
+Q6 big join, count
+  SELECT COUNT(*) FROM routes r JOIN airports a ON r.src_id = a.id WHERE 1 = 1 AND r.stops >= 0
+  all rules            126.86 ms  (7 runs)  same rows as SQLite
+  no index       same plan as 'all rules'
+  no pushdown          146.78 ms  (7 runs)  same rows as SQLite
+  no hash join      267859.14 ms  (1 run)  same rows as SQLite
+  no pruning           148.33 ms  (7 runs)  same rows as SQLite
+  optimizer off     297737.29 ms  (1 run)  same rows as SQLite
+  SQLite: same indexes 19.17 ms, no indexes 19.32 ms, tuned 13.29 ms
+  SQLite at its best is 9.5x faster than sqlmini with all rules

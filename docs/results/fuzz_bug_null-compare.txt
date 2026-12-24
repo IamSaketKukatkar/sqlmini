@@ -1,0 +1,16 @@
+seeds 0..1999, 25 random queries per seed
+reference: SQLite 3.55.0 (Python's built-in sqlite3 module)
+queries compared:           53876
+  returned at least one row: 33641
+  refused by both engines:   64 (not counted above)
+  1-vs-1.0 ties accepted:    0
+mismatches:                 3499
+seeds with a mismatch:      1606
+time:                       29.4 s
+
+MISMATCH seed 0, query 6 (rows, both)
+  SELECT x0.c0 + x0.c0 AS o0, x0.c1 > '9' AS o1 FROM t1 AS x0 WHERE ((x0.c1 LIKE 'a_%_') AND (x0.c0 NOT IN (-2))) OR (x0.c0 / x0.c0)
+  sqlite : [(16, None)]
+  sqlmini: [(16, 0)]
+
+replay one with: sqlmini fuzz --replay 0

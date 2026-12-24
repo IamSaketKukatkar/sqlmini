@@ -1,0 +1,11 @@
+seeds 0..39999, 25 random queries per seed
+reference: SQLite 3.55.0 (Python's built-in sqlite3 module)
+queries compared:           1078596
+  returned at least one row: 674445
+  refused by both engines:   1147 (not counted above)
+  1-vs-1.0 ties accepted:    17
+mismatches:                 0
+seeds with a mismatch:      0
+time:                       549.7 s
+query features: aggregate 287710, cross join 62558, distinct 149054, group by 201345, having 80583, inner join 311802, left join 249128, limit 192071, minimal parentheses 316254, no FROM 39969, order by 498933, order by hidden 31333, table dump 79743
+plan operators: Distinct 149054, Filter 172199, HashAggregate 287710, HashJoin 311514, IndexScan 59913, Limit 192071, NestedLoopJoin 237763, OneRow 39969, Project 1078596, SeqScan 1012599, Sort 529119

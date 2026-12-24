@@ -1,0 +1,338 @@
+{
+  "machine": {
+    "date": "2026-12-24",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "sqlmini": "0.1.0"
+  },
+  "load": {
+    "airports": {
+      "rows": 7698,
+      "bytes": 1127225,
+      "load_seconds": 0.089
+    },
+    "airlines": {
+      "rows": 6162,
+      "bytes": 396896,
+      "load_seconds": 0.031
+    },
+    "routes": {
+      "rows": 67663,
+      "bytes": 2377148,
+      "load_seconds": 0.599
+    }
+  },
+  "index_build_seconds": {
+    "ix_routes_airline": 0.057,
+    "ix_airports_altitude": 0.014,
+    "ix_airports_country": 0.008,
+    "ix_airlines_name": 0.045
+  },
+  "queries": [
+    {
+      "name": "Q1 point lookup",
+      "sql": "SELECT src, dst FROM routes WHERE airline_id = 24",
+      "rows": 2354,
+      "sqlite_ms": 1.328,
+      "sqlite_no_index_ms": 3.682,
+      "sqlite_tuned_ms": 1.23,
+      "configs": {
+        "all rules": {
+          "ms": 1.208,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "ms": 31.499,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 26.1
+        },
+        "no pushdown": {
+          "same_plan_as": "all rules"
+        },
+        "no hash join": {
+          "same_plan_as": "all rules"
+        },
+        "no pruning": {
+          "ms": 1.061,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 0.9
+        },
+        "optimizer off": {
+          "ms": 38.349,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 31.7
+        }
+      },
+      "plans": {
+        "all rules": "Project [routes.src, routes.dst]\n  IndexScan routes USING ix_routes_airline (routes.airline_id = 24) cols=[src, dst]",
+        "no index": "Project [routes.src, routes.dst]\n  SeqScan routes cols=[src, dst] FILTER routes.airline_id = 24",
+        "no pushdown": "Project [routes.src, routes.dst]\n  IndexScan routes USING ix_routes_airline (routes.airline_id = 24) cols=[src, dst]",
+        "no hash join": "Project [routes.src, routes.dst]\n  IndexScan routes USING ix_routes_airline (routes.airline_id = 24) cols=[src, dst]",
+        "no pruning": "Project [routes.src, routes.dst]\n  IndexScan routes USING ix_routes_airline (routes.airline_id = 24)",
+        "optimizer off": "Project [routes.src, routes.dst]\n  Filter routes.airline_id = 24\n    SeqScan routes"
+      },
+      "sqlite_best_times_faster": 1.0
+    },
+    {
+      "name": "Q2 range",
+      "sql": "SELECT name, altitude FROM airports WHERE altitude BETWEEN 5000 AND 5200",
+      "rows": 28,
+      "sqlite_ms": 0.022,
+      "sqlite_no_index_ms": 0.555,
+      "sqlite_tuned_ms": 0.024,
+      "configs": {
+        "all rules": {
+          "ms": 0.153,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "ms": 4.943,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 32.3
+        },
+        "no pushdown": {
+          "same_plan_as": "all rules"
+        },
+        "no hash join": {
+          "same_plan_as": "all rules"
+        },
+        "no pruning": {
+          "ms": 0.133,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 0.9
+        },
+        "optimizer off": {
+          "ms": 5.745,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 37.5
+        }
+      },
+      "plans": {
+        "all rules": "Project [airports.name, airports.altitude]\n  IndexScan airports USING ix_airports_altitude (airports.altitude BETWEEN 5000 AND 5200) cols=[name, altitude]",
+        "no index": "Project [airports.name, airports.altitude]\n  SeqScan airports cols=[name, altitude] FILTER airports.altitude BETWEEN 5000 AND 5200",
+        "no pushdown": "Project [airports.name, airports.altitude]\n  IndexScan airports USING ix_airports_altitude (airports.altitude BETWEEN 5000 AND 5200) cols=[name, altitude]",
+        "no hash join": "Project [airports.name, airports.altitude]\n  IndexScan airports USING ix_airports_altitude (airports.altitude BETWEEN 5000 AND 5200) cols=[name, altitude]",
+        "no pruning": "Project [airports.name, airports.altitude]\n  IndexScan airports USING ix_airports_altitude (airports.altitude BETWEEN 5000 AND 5200)",
+        "optimizer off": "Project [airports.name, airports.altitude]\n  Filter airports.altitude BETWEEN 5000 AND 5200\n    SeqScan airports"
+      },
+      "sqlite_best_times_faster": 7.0
+    },
+    {
+      "name": "Q3 join + filter",
+      "sql": "SELECT a.name, r.dst FROM routes r JOIN airports a ON r.src_id = a.id WHERE a.country = 'India' AND r.stops = 0",
+      "rows": 1433,
+      "sqlite_ms": 796.479,
+      "sqlite_no_index_ms": 55.079,
+      "sqlite_tuned_ms": 1.006,
+      "configs": {
+        "all rules": {
+          "ms": 72.055,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "ms": 78.693,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.1
+        },
+        "no pushdown": {
+          "ms": 117.124,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.6
+        },
+        "no hash join": {
+          "ms": 4798.463,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 66.6
+        },
+        "no pruning": {
+          "ms": 72.895,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "optimizer off": {
+          "ms": 334148.348,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 4637.4
+        }
+      },
+      "plans": {
+        "all rules": "Project [a.name, r.dst]\n  HashJoin INNER ON r.src_id = a.id\n    SeqScan routes AS r cols=[src_id, dst] FILTER r.stops = 0\n    IndexScan airports AS a USING ix_airports_country (a.country = 'India') cols=[id, name]",
+        "no index": "Project [a.name, r.dst]\n  HashJoin INNER ON r.src_id = a.id\n    SeqScan routes AS r cols=[src_id, dst] FILTER r.stops = 0\n    SeqScan airports AS a cols=[id, name] FILTER a.country = 'India'",
+        "no pushdown": "Project [a.name, r.dst]\n  Filter (a.country = 'India') AND (r.stops = 0)\n    HashJoin INNER ON r.src_id = a.id\n      SeqScan routes AS r cols=[src_id, dst, stops]\n      SeqScan airports AS a cols=[id, name, country]",
+        "no hash join": "Project [a.name, r.dst]\n  NestedLoopJoin INNER ON r.src_id = a.id\n    SeqScan routes AS r cols=[src_id, dst] FILTER r.stops = 0\n    IndexScan airports AS a USING ix_airports_country (a.country = 'India') cols=[id, name]",
+        "no pruning": "Project [a.name, r.dst]\n  HashJoin INNER ON r.src_id = a.id\n    Filter r.stops = 0\n      SeqScan routes AS r\n    IndexScan airports AS a USING ix_airports_country (a.country = 'India')",
+        "optimizer off": "Project [a.name, r.dst]\n  Filter (a.country = 'India') AND (r.stops = 0)\n    NestedLoopJoin INNER ON r.src_id = a.id\n      SeqScan routes AS r\n      SeqScan airports AS a"
+      },
+      "sqlite_best_times_faster": 71.6
+    },
+    {
+      "name": "Q4 three-table join + group",
+      "sql": "SELECT d.country, COUNT(*) AS n FROM routes r JOIN airlines al ON r.airline_id = al.id JOIN airports d ON r.dst_id = d.id WHERE al.name = 'Lufthansa' GROUP BY d.country ORDER BY n DESC, d.country LIMIT 10",
+      "rows": 10,
+      "sqlite_ms": 2.879,
+      "sqlite_no_index_ms": 47.584,
+      "sqlite_tuned_ms": 0.66,
+      "configs": {
+        "all rules": {
+          "ms": 47.123,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "ms": 49.962,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.1
+        },
+        "no pushdown": {
+          "ms": 159.479,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 3.4
+        },
+        "no hash join": {
+          "ms": 4251.738,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 90.2
+        },
+        "no pruning": {
+          "ms": 38.094,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 0.8
+        },
+        "optimizer off": {
+          "ms": 571252.448,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 12122.6
+        }
+      },
+      "plans": {
+        "all rules": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        HashJoin INNER ON r.dst_id = d.id\n          HashJoin INNER ON r.airline_id = al.id\n            SeqScan routes AS r cols=[airline_id, dst_id]\n            IndexScan airlines AS al USING ix_airlines_name (al.name = 'Lufthansa') cols=[id]\n          SeqScan airports AS d cols=[id, country]",
+        "no index": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        HashJoin INNER ON r.dst_id = d.id\n          HashJoin INNER ON r.airline_id = al.id\n            SeqScan routes AS r cols=[airline_id, dst_id]\n            SeqScan airlines AS al cols=[id] FILTER al.name = 'Lufthansa'\n          SeqScan airports AS d cols=[id, country]",
+        "no pushdown": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        Filter al.name = 'Lufthansa'\n          HashJoin INNER ON r.dst_id = d.id\n            HashJoin INNER ON r.airline_id = al.id\n              SeqScan routes AS r cols=[airline_id, dst_id]\n              SeqScan airlines AS al cols=[id, name]\n            SeqScan airports AS d cols=[id, country]",
+        "no hash join": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        NestedLoopJoin INNER ON r.dst_id = d.id\n          NestedLoopJoin INNER ON r.airline_id = al.id\n            SeqScan routes AS r cols=[airline_id, dst_id]\n            IndexScan airlines AS al USING ix_airlines_name (al.name = 'Lufthansa') cols=[id]\n          SeqScan airports AS d cols=[id, country]",
+        "no pruning": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        HashJoin INNER ON r.dst_id = d.id\n          HashJoin INNER ON r.airline_id = al.id\n            SeqScan routes AS r\n            IndexScan airlines AS al USING ix_airlines_name (al.name = 'Lufthansa')\n          SeqScan airports AS d",
+        "optimizer off": "Limit 10\n  Sort [n DESC, country]\n    Project [d.country, COUNT(*)]\n      HashAggregate GROUP BY [d.country] COMPUTE [COUNT(*)]\n        Filter al.name = 'Lufthansa'\n          NestedLoopJoin INNER ON r.dst_id = d.id\n            NestedLoopJoin INNER ON r.airline_id = al.id\n              SeqScan routes AS r\n              SeqScan airlines AS al\n            SeqScan airports AS d"
+      },
+      "sqlite_best_times_faster": 71.4
+    },
+    {
+      "name": "Q5 group whole table",
+      "sql": "SELECT country, COUNT(*) AS n, AVG(altitude) AS avg_alt FROM airports GROUP BY country ORDER BY n DESC, country LIMIT 10",
+      "rows": 10,
+      "sqlite_ms": 1.927,
+      "sqlite_no_index_ms": 3.009,
+      "sqlite_tuned_ms": 1.831,
+      "configs": {
+        "all rules": {
+          "ms": 8.09,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "same_plan_as": "all rules"
+        },
+        "no pushdown": {
+          "same_plan_as": "all rules"
+        },
+        "no hash join": {
+          "same_plan_as": "all rules"
+        },
+        "no pruning": {
+          "ms": 7.95,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "optimizer off": {
+          "same_plan_as": "no pruning"
+        }
+      },
+      "plans": {
+        "all rules": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports cols=[country, altitude]",
+        "no index": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports cols=[country, altitude]",
+        "no pushdown": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports cols=[country, altitude]",
+        "no hash join": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports cols=[country, altitude]",
+        "no pruning": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports",
+        "optimizer off": "Limit 10\n  Sort [n DESC, country]\n    Project [airports.country, COUNT(*), AVG(airports.altitude)]\n      HashAggregate GROUP BY [airports.country] COMPUTE [COUNT(*), AVG(airports.altitude)]\n        SeqScan airports"
+      },
+      "sqlite_best_times_faster": 4.4
+    },
+    {
+      "name": "Q6 big join, count",
+      "sql": "SELECT COUNT(*) FROM routes r JOIN airports a ON r.src_id = a.id WHERE 1 = 1 AND r.stops >= 0",
+      "rows": 1,
+      "sqlite_ms": 19.168,
+      "sqlite_no_index_ms": 19.319,
+      "sqlite_tuned_ms": 13.293,
+      "configs": {
+        "all rules": {
+          "ms": 126.865,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.0
+        },
+        "no index": {
+          "same_plan_as": "all rules"
+        },
+        "no pushdown": {
+          "ms": 146.784,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.2
+        },
+        "no hash join": {
+          "ms": 267859.136,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 2111.4
+        },
+        "no pruning": {
+          "ms": 148.326,
+          "runs": 7,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 1.2
+        },
+        "optimizer off": {
+          "ms": 297737.29,
+          "runs": 1,
+          "matches_sqlite": true,
+          "slowdown_vs_all_rules": 2346.9
+        }
+      },
+      "plans": {
+        "all rules": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    HashJoin INNER ON r.src_id = a.id\n      SeqScan routes AS r cols=[src_id] FILTER r.stops >= 0\n      SeqScan airports AS a cols=[id]",
+        "no index": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    HashJoin INNER ON r.src_id = a.id\n      SeqScan routes AS r cols=[src_id] FILTER r.stops >= 0\n      SeqScan airports AS a cols=[id]",
+        "no pushdown": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    Filter 1 AND (r.stops >= 0)\n      HashJoin INNER ON r.src_id = a.id\n        SeqScan routes AS r cols=[src_id, stops]\n        SeqScan airports AS a cols=[id]",
+        "no hash join": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    NestedLoopJoin INNER ON r.src_id = a.id\n      SeqScan routes AS r cols=[src_id] FILTER r.stops >= 0\n      SeqScan airports AS a cols=[id]",
+        "no pruning": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    HashJoin INNER ON r.src_id = a.id\n      Filter r.stops >= 0\n        SeqScan routes AS r\n      SeqScan airports AS a",
+        "optimizer off": "Project [COUNT(*)]\n  HashAggregate COMPUTE [COUNT(*)]\n    Filter (1 = 1) AND (r.stops >= 0)\n      NestedLoopJoin INNER ON r.src_id = a.id\n        SeqScan routes AS r\n        SeqScan airports AS a"
+      },
+      "sqlite_best_times_faster": 9.5
+    }
+  ]
+}

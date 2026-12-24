@@ -1,0 +1,16 @@
+seeds 0..1999, 25 random queries per seed
+reference: SQLite 3.55.0 (Python's built-in sqlite3 module)
+queries compared:           53876
+  returned at least one row: 33641
+  refused by both engines:   64 (not counted above)
+  1-vs-1.0 ties accepted:    0
+mismatches:                 1085
+seeds with a mismatch:      804
+time:                       30.3 s
+
+MISMATCH seed 0, query 14 (rows, unoptimized)
+  SELECT ((7 < (0 / 2)) AND (NULL IN (0, 8, 8))) AND (7 IN (1, 4)) AS o0, (NOT ('2.50' LIKE '1%')) AND (4 <= 0.5) AS o1, 6 * ((3 - 4) / (8 + 4)) AS o2, (6 + (4 % 0)) + (NULL + 1) AS o3
+  sqlite : [(0, 0, 0, None)]
+  sqlmini: [(0, 0, -6, None)]
+
+replay one with: sqlmini fuzz --replay 0

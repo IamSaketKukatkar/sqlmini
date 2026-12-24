@@ -1,0 +1,16 @@
+seeds 0..1999, 25 random queries per seed
+reference: SQLite 3.55.0 (Python's built-in sqlite3 module)
+queries compared:           53876
+  returned at least one row: 33641
+  refused by both engines:   64 (not counted above)
+  1-vs-1.0 ties accepted:    0
+mismatches:                 1505
+seeds with a mismatch:      1038
+time:                       29.1 s
+
+MISMATCH seed 1, query 8 (rows, optimized)
+  SELECT x2.c2 AS o0, x2.c3 AS o1, x1.c0 / x1.c2 AS o2, x2.c2 AS o3 FROM t0 AS x0 JOIN t0 AS x1 ON 7 > x0.c1 - x1.c2 LEFT JOIN t0 AS x2 ON x1.c1 = x2.c1 WHERE x2.c0 LIKE '%日%' AND 3 < x0.c3 ORDER BY 1 ASC, o1 ASC, 4 ASC, o2 LIMIT 10
+  sqlite : []
+  sqlmini: [(None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, 0, None), (None, None, 0, None), (None, None, 0, None), (None, None, 0, None)]
+
+replay one with: sqlmini fuzz --replay 1
