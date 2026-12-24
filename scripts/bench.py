@@ -204,7 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         lite_time, lite_rows, _ = timed(lambda sql=sql: lite_indexed.execute(sql).fetchall())
         plain_time, _, _ = timed(lambda sql=sql: lite_plain.execute(sql).fetchall())
         tuned_time, _, _ = timed(lambda sql=sql: lite_tuned.execute(sql).fetchall())
-        best_lite = min(lite_time, plain_time, tuned_time)
+        # A coarse clock (Windows ticks about every 15 ms) can time a fast query as 0.
+        best_lite = max(min(lite_time, plain_time, tuned_time), 1e-9)
         want = sorted(canonical_rows(lite_rows))
         entry = {
             "name": name,
