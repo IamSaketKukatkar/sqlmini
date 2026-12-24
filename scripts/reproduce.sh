@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Re-runs everything behind the numbers in the README and writes the raw
-# output to docs/results/. Takes roughly 15-25 minutes on a laptop; most of
-# that is the "optimizer off" joins in the benchmark.
+# output to docs/results/. The run quoted in the README took about an hour on
+# a busy laptop; most of that is the "optimizer off" joins in the benchmark.
 #
 #   pip install -e ".[dev]"
 #   bash scripts/reproduce.sh
@@ -30,4 +30,4 @@ echo "== 3. benchmark on the OpenFlights data"
 if [ ! -f "$DATA/routes.dat" ]; then
   python scripts/fetch_openflights.py "$DATA"
 fi
-python scripts/bench.py "$DATA" --out "$OUT/bench.json" | tee "$OUT/bench.txt"
+python -u scripts/bench.py "$DATA" --out "$OUT/bench.json" | tee "$OUT/bench.txt"
