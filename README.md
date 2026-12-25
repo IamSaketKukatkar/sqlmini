@@ -535,8 +535,8 @@ Errors are one plain line on standard error, for example
 * It is slow. See the benchmark: Python, one row at a time.
 * A query that needs more memory than the machine has (a huge cross join, a
   sort of a huge table) will exhaust memory; there are no resource limits.
-* CI runs on Linux, macOS and Windows, but I have only run the code on
-  macOS myself.
+* CI runs on Linux and Windows. On macOS I ran the code myself, not in
+  CI.
 
 ## Project layout
 
